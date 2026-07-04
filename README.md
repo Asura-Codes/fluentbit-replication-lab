@@ -2,10 +2,6 @@
 
 Verifying that every log message arrives intact across multiple producers and receivers — even when components fail.
 
-## The Problem
-
-In distributed systems, log shipping pipelines can silently lose messages. FluentBit forwards logs between services, but how do you prove nothing was dropped, duplicated, or misrouted? This project answers that question with automated completeness verification and chaos testing.
-
 ## How It Works
 
 Two independent pipelines run simultaneously, each using a different transport mechanism. Every log entry carries a unique sequence ID, enabling exact verification against source truth.
@@ -21,13 +17,13 @@ Two independent pipelines run simultaneously, each using a different transport m
 │  FluentBit tails     │────forward────▶  receiver3  ──▶ external/   │
 └──────────────────────┘         └────────────────────────────────────┘
 
-┌─────────────────────┐         ┌──────────────────────────────────────┐
+┌──────────────────────┐        ┌──────────────────────────────────────┐
 │   INTERNAL PIPELINE  │        │                                      │
 │                      │        │   Receiver FluentBit instances       │
 │  producer_syslog     │──TCP──▶  receiver1  ──▶ critical/  normal/   │
 │  (in each receiver)  │──TCP──▶  receiver2  ──▶ critical/  normal/   │
 │  sends syslog lines  │──TCP──▶  receiver3  ──▶ critical/  normal/   │
-└─────────────────────┘         └──────────────────────────────────────┘
+└──────────────────────┘        └──────────────────────────────────────┘
 ```
 
 **External pipeline**: Go producer writes rotated JSON log files → FluentBit tails and forwards via FluentBit forward protocol → receivers receive, format as syslog, write to output files.
@@ -71,70 +67,14 @@ All Go modules use only the standard library — no external dependencies.
 
 ### Quick Start
 
-```bash
-# Start the full stack
-docker compose -f docker/docker-compose.yml up --build -d
-
-# Tear down
-docker compose -f docker/docker-compose.yml down -v
-```
-
-### Running Tests
-
-**Unit tests** (producer_syslog only):
-
-```bash
-cd producer_syslog && go test -v ./...
-```
-
-**Integration tests** (manages the full Docker lifecycle automatically):
-
-```bash
-cd tester
-
-# All pipelines, 60-second run
-go run ./cmd/tester --pipeline all --duration 60
-
-# External pipeline only
-go run ./cmd/tester --pipeline fluentbit --duration 30
-
-# Syslog pipeline only
-go run ./cmd/tester --pipeline syslog --duration 30
-```
-
-**Chaos scenarios** (simulate component failures):
-
-```bash
-# Single scenario
-go run ./cmd/tester --scenario receiver-down-up --duration 40
-
-# All chaos scenarios
-go run ./cmd/tester --scenario all --duration 30
-```
-
-Available chaos scenarios:
-- `receiver-down-up` — stops receiver1 mid-test, restarts, verifies remaining receivers
-- `producer-down-up` — stops producer1 mid-test, restarts, verifies all receivers
-- `staggered-receiver-failures` — cascading receiver failures at 10s intervals
-
-### Tester Flags
-
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--duration` | 60 | Test duration in seconds |
-| `--rate` | 50 | Logs per second per producer |
-| `--tolerance` | 97 | Minimum completeness percentage |
-| `--pipeline` | all | `all`, `fluentbit`, or `syslog` |
-| `--scenario` | — | Chaos scenario name or `all` |
-| `--compose` | `../docker/docker-compose.yml` | Path to compose file |
-| `--output` | `../output` | Output directory |
+The simplest way to run the tests is to look at the available commands in tasks.json (VS Code).
 
 ## Docker Topology
 
-| Container | Role | Host Ports |
-|-----------|------|------------|
-| `fb-producer-1` | Log generator + FluentBit forward | — |
-| `fb-producer-2` | Log generator + FluentBit forward | — |
+| Container       | Role                               | Host Ports         |
+| --------------- | ---------------------------------- | ------------------ |
+| `fb-producer-1` | Log generator + FluentBit forward  | —                  |
+| `fb-producer-2` | Log generator + FluentBit forward  | —                  |
 | `fb-receiver-1` | FluentBit receiver + syslog sender | 24221, 25141, 2021 |
 | `fb-receiver-2` | FluentBit receiver + syslog sender | 24222, 25142, 2022 |
 | `fb-receiver-3` | FluentBit receiver + syslog sender | 24223, 25143, 2023 |
