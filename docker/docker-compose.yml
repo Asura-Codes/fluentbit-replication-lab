@@ -1,0 +1,156 @@
+name: fluentbit-replication
+
+volumes:
+  buffers_producer1:
+  buffers_producer2:
+
+services:
+  producer1:
+    container_name: fb-producer-1
+    build:
+      context: ..
+      dockerfile: docker/producers/Dockerfile
+    environment:
+      FLB_LOG_LEVEL: info
+      PRODUCER_ID: "producer1"
+      LOG_DIR: /logs
+      ROTATION_INTERVAL: "30"
+      LOG_RATE: "${LOG_RATE:-50}"
+      APP_ID: "producer-app"
+    volumes:
+      - type: bind
+        source: ../output/producer1
+        target: /logs
+      - buffers_producer1:/buffers
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -sf http://localhost:2020/api/v1/health || exit 1" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  producer2:
+    container_name: fb-producer-2
+    build:
+      context: ..
+      dockerfile: docker/producers/Dockerfile
+    environment:
+      FLB_LOG_LEVEL: info
+      PRODUCER_ID: "producer2"
+      LOG_DIR: /logs
+      ROTATION_INTERVAL: "30"
+      LOG_RATE: "${LOG_RATE:-50}"
+      APP_ID: "producer-app"
+    volumes:
+      - type: bind
+        source: ../output/producer2
+        target: /logs
+      - buffers_producer2:/buffers
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -sf http://localhost:2020/api/v1/health || exit 1" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  receiver1:
+    container_name: fb-receiver-1
+    image: fluentbit-replication-receiver:latest
+    build:
+      context: ..
+      dockerfile: docker/receivers/Dockerfile
+    environment:
+      RECEIVER_ID: "receiver1"
+      LOG_RATE: "${LOG_RATE:-50}"
+      FLB_LOG_LEVEL: info
+    volumes:
+      - type: bind
+        source: ../output/receiver1/external
+        target: /logs/external
+      - type: bind
+        source: ../output/receiver1/critical
+        target: /logs/critical
+      - type: bind
+        source: ../output/receiver1/normal
+        target: /logs/normal
+      - type: bind
+        source: ../output/receiver1/source
+        target: /logs/source
+    ports:
+      - "24221:24224"
+      - "25141:2514"
+      - "2021:2020"
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -sf http://localhost:2020/api/v1/health || exit 1" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  receiver2:
+    container_name: fb-receiver-2
+    image: fluentbit-replication-receiver:latest
+    build:
+      context: ..
+      dockerfile: docker/receivers/Dockerfile
+    environment:
+      RECEIVER_ID: "receiver2"
+      LOG_RATE: "${LOG_RATE:-50}"
+      FLB_LOG_LEVEL: info
+    volumes:
+      - type: bind
+        source: ../output/receiver2/external
+        target: /logs/external
+      - type: bind
+        source: ../output/receiver2/critical
+        target: /logs/critical
+      - type: bind
+        source: ../output/receiver2/normal
+        target: /logs/normal
+      - type: bind
+        source: ../output/receiver2/source
+        target: /logs/source
+    ports:
+      - "24222:24224"
+      - "25142:2514"
+      - "2022:2020"
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -sf http://localhost:2020/api/v1/health || exit 1" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  receiver3:
+    container_name: fb-receiver-3
+    image: fluentbit-replication-receiver:latest
+    build:
+      context: ..
+      dockerfile: docker/receivers/Dockerfile
+    environment:
+      RECEIVER_ID: "receiver3"
+      LOG_RATE: "${LOG_RATE:-50}"
+      FLB_LOG_LEVEL: info
+    volumes:
+      - type: bind
+        source: ../output/receiver3/external
+        target: /logs/external
+      - type: bind
+        source: ../output/receiver3/critical
+        target: /logs/critical
+      - type: bind
+        source: ../output/receiver3/normal
+        target: /logs/normal
+      - type: bind
+        source: ../output/receiver3/source
+        target: /logs/source
+    ports:
+      - "24223:24224"
+      - "25143:2514"
+      - "2023:2020"
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -sf http://localhost:2020/api/v1/health || exit 1" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s

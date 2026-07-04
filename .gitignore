@@ -1,0 +1,14 @@
+collected_logs/
+tmp/
+output/
+.env.override
+*.test
+*.out
+.vs/
+*.suo
+*.user
+*.sln
+*.exe
+.vscode/*.log
+.DS_Store
+Thumbs.db

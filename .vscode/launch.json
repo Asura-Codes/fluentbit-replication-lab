@@ -1,0 +1,61 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Tester (all pipelines)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/tester/cmd/tester",
+      "args": ["--pipeline", "all", "--duration", "30"]
+    },
+    {
+      "name": "Debug Tester (external only)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/tester/cmd/tester",
+      "args": ["--pipeline", "fluentbit", "--duration", "30"]
+    },
+    {
+      "name": "Debug Tester (syslog only)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/tester/cmd/tester",
+      "args": ["--pipeline", "syslog", "--duration", "30"]
+    },
+    {
+      "name": "Debug Tester (chaos: receiver-down-up)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/tester/cmd/tester",
+      "args": ["--scenario", "receiver-down-up", "--duration", "40"]
+    },
+    {
+      "name": "Debug Tester (chaos: producer-down-up)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/tester/cmd/tester",
+      "args": ["--scenario", "producer-down-up", "--duration", "40"]
+    },
+    {
+      "name": "Debug Tester (chaos: staggered-failures)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/tester/cmd/tester",
+      "args": ["--scenario", "staggered-receiver-failures", "--duration", "50"]
+    },
+    {
+      "name": "Debug Tester (chaos: all)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/tester/cmd/tester",
+      "args": ["--scenario", "all", "--duration", "30"]
+    }
+  ]
+}

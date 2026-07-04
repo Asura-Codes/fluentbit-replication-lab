@@ -1,0 +1,122 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run All Tests",
+      "type": "shell",
+      "command": "go test ./...",
+      "options": { "cwd": "${workspaceFolder}/tester" },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Run Unit Tests (verbose)",
+      "type": "shell",
+      "command": "go test -v ./...",
+      "options": { "cwd": "${workspaceFolder}/tester" },
+      "group": "test",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Run producer_syslog Tests",
+      "type": "shell",
+      "command": "go test -v ./...",
+      "options": { "cwd": "${workspaceFolder}/producer_syslog" },
+      "group": "test",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Build Producer",
+      "type": "shell",
+      "command": "go build -o producer.exe ./cmd/producer",
+      "options": { "cwd": "${workspaceFolder}/producer" },
+      "group": "build",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Build producer_syslog",
+      "type": "shell",
+      "command": "go build -o producer_syslog.exe ./cmd/producer_syslog",
+      "options": { "cwd": "${workspaceFolder}/producer_syslog" },
+      "group": "build",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Integration: All Pipelines (default)",
+      "type": "shell",
+      "command": "go run ./cmd/tester --pipeline all --duration 30",
+      "options": { "cwd": "${workspaceFolder}/tester" },
+      "group": "test",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Integration: External Only",
+      "type": "shell",
+      "command": "go run ./cmd/tester --pipeline fluentbit --duration 30",
+      "options": { "cwd": "${workspaceFolder}/tester" },
+      "group": "test",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Integration: Syslog Only",
+      "type": "shell",
+      "command": "go run ./cmd/tester --pipeline syslog --duration 30",
+      "options": { "cwd": "${workspaceFolder}/tester" },
+      "group": "test",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Chaos: Receiver Down/Up",
+      "type": "shell",
+      "command": "go run ./cmd/tester --scenario receiver-down-up --duration 40",
+      "options": { "cwd": "${workspaceFolder}/tester" },
+      "group": "test",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Chaos: Producer Down/Up",
+      "type": "shell",
+      "command": "go run ./cmd/tester --scenario producer-down-up --duration 40",
+      "options": { "cwd": "${workspaceFolder}/tester" },
+      "group": "test",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Chaos: Staggered Failures",
+      "type": "shell",
+      "command": "go run ./cmd/tester --scenario staggered-receiver-failures --duration 50",
+      "options": { "cwd": "${workspaceFolder}/tester" },
+      "group": "test",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Chaos: All Scenarios",
+      "type": "shell",
+      "command": "go run ./cmd/tester --scenario all --duration 30",
+      "options": { "cwd": "${workspaceFolder}/tester" },
+      "group": "test",
+      "problemMatcher": ["$go"]
+    },
+    {
+      "label": "Docker Compose Up",
+      "type": "shell",
+      "command": "docker compose -f docker/docker-compose.yml up --build -d",
+      "group": "none",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker Compose Down",
+      "type": "shell",
+      "command": "docker compose -f docker/docker-compose.yml down -v",
+      "group": "none",
+      "problemMatcher": []
+    },
+    {
+      "label": "Clean All",
+      "type": "shell",
+      "command": "docker compose -f docker/docker-compose.yml down -v && docker system prune -f",
+      "group": "none",
+      "problemMatcher": []
+    }
+  ]
+}
